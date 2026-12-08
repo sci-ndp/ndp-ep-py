@@ -16,7 +16,7 @@ import pytest
 import requests_mock
 
 # Skipped rather than failed when absent: the core package supports
-# Python 3.8-3.10, where the pelican extra cannot be installed, and an
+# Python 3.10, where the pelican extra cannot be installed, and an
 # unguarded import here failed collection for the whole suite.
 websockets = pytest.importorskip("websockets")
 

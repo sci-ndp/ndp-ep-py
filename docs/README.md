@@ -34,7 +34,7 @@ docs/
 
 ### Prerequisites
 
-- Python 3.8+
+- Python 3.10+
 - pip or conda
 
 ### Installation
@@ -264,7 +264,7 @@ To deploy to GitHub Pages:
 
 1. Connect your GitHub repository to Read the Docs
 2. Configure build settings:
-   - Python version: 3.8+
+   - Python version: 3.10+
    - Requirements file: `docs/requirements.txt`
    - Documentation type: Sphinx
 
