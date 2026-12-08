@@ -63,7 +63,7 @@ Features
 --------
 
 * **Complete API Coverage**: Support for all API endpoints including Kafka topics, S3 resources, URL resources, organizations, and services
-* **Authentication**: Token-based and username/password authentication  
+* **Authentication**: Access-token authentication
 * **Search Functionality**: Advanced search capabilities across datasets and resources
 * **Error Handling**: Comprehensive error handling with meaningful error messages
 * **Type Hints**: Full type hint support for better IDE integration
