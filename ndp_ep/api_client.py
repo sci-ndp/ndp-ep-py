@@ -76,7 +76,7 @@ class APIClient(
     - Pelican federation (browse, download, import metadata)
     - Direct Pelican object access (read, fetch) bypassing the Endpoint
     - Pelican file-event subscriptions (subscribe_pelican)
-    - Authentication (token-based and username/password)
+    - Authentication with an access token
     - Remote execution environment provisioning
 
     Example:

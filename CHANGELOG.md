@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Username and password sign-in.** `APIClient` no longer takes `username` and `password`, and `get_token()` is gone: pass `token=` instead, your NDP access token from your user section on nationaldataplatform.org. NDP users sign in through CILogon and have no password of their own, and the Endpoint API removed `POST /user/login`, which `get_token()` posted the credentials to, so password sign-in no longer worked against any Endpoint. Code that still passes `username=` or `password=` now fails with a `TypeError`.
+
 ## [0.10.0] - 2026-10-28
 
 ### Added
