@@ -128,15 +128,12 @@ Most methods accept a ``server`` parameter with these options:
 Authentication
 ~~~~~~~~~~~~~~
 
-The client supports two authentication methods:
-
-**Token-based (recommended)**::
+Pass your NDP access token::
 
     client = APIClient(base_url="...", token="your-token")
 
-**Username/Password**::
-
-    client = APIClient(base_url="...", username="user", password="pass")
+There is no username and password sign-in: NDP users sign in through CILogon
+and have no password of their own.
 
 Error Handling
 --------------

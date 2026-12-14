@@ -52,17 +52,9 @@ Basic Setup
 
       from ndp_ep import APIClient
 
-      # Option 1: Using API token (recommended)
       client = APIClient(
           base_url="http://155.101.6.191:8003",
           token="your-api-token-here"
-      )
-
-      # Option 2: Using username/password
-      client = APIClient(
-          base_url="http://155.101.6.191:8003",
-          username="your-username",
-          password="your-password"
       )
 
 .. tip::

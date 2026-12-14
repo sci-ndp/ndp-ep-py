@@ -19,8 +19,6 @@ class APIClientBase:
         self,
         base_url: str,
         token: Optional[str] = None,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
     ) -> None:
         """
         Initialize the API client.
@@ -28,12 +26,9 @@ class APIClientBase:
         Args:
             base_url: Base URL of the API.
             token: Access token for authentication.
-            username: Username for authentication.
-            password: Password for authentication.
 
         Raises:
-            ValueError: If invalid authentication combination is provided
-                       or if API is not reachable.
+            ValueError: If no token is given and the API is not reachable.
         """
         self.base_url = self._ensure_protocol(base_url).rstrip("/")
         self.session = requests.Session()
@@ -42,13 +37,6 @@ class APIClientBase:
         self.token: Optional[str] = None
         self.api_version: Optional[str] = None
 
-        # Validate input combinations
-        if token and (username or password):
-            raise ValueError(
-                "Provide either a token or username/password, not both."
-            )
-
-        # Initialize with token if provided
         if token:
             self.token = token
             self.session.headers.update(
@@ -56,12 +44,7 @@ class APIClientBase:
             )
             # Check API version after successful authentication
             self._check_api_version()
-        # Fallback to username/password authentication
-        elif username and password:
-            self.get_token(username, password)
-            # Check API version after successful authentication
-            self._check_api_version()
-        # Check API availability if no authentication details are provided
+        # Check API availability if no token is provided
         else:
             self._check_api_availability()
 
@@ -167,50 +150,3 @@ class APIClientBase:
             # Silently handle JSON parsing or version format errors
             # Version checking is informational only
             pass
-
-    def get_token(self, username: str, password: str) -> None:
-        """
-        Obtain authentication token.
-
-        Args:
-            username: Username for authentication.
-            password: Password for authentication.
-
-        Raises:
-            ValueError: If authentication fails or connection error occurs.
-        """
-        url = f"{self.base_url}/user/login"
-        try:
-            response = self.session.post(
-                url, json={"username": username, "password": password}
-            )
-            response.raise_for_status()
-            token_data = response.json()
-            self.token = token_data.get("access_token")
-            if not self.token:
-                raise ValueError(
-                    "Authentication failed: No access token received."
-                )
-            # Update session headers with the token
-            self.session.headers.update(
-                {"Authorization": f"Bearer {self.token}"}
-            )
-        except requests.exceptions.ConnectionError:
-            raise ValueError(
-                f"Failed to connect to the API at {self.base_url}. "
-                "Please check if the URL is correct and reachable."
-            )
-        except requests.exceptions.HTTPError as http_err:
-            if response.status_code == 401:
-                raise ValueError(
-                    "Authentication failed: Invalid username or password."
-                ) from http_err
-            else:
-                raise ValueError(
-                    f"HTTP error occurred: {http_err}"
-                ) from http_err
-        except requests.exceptions.RequestException as req_err:
-            raise ValueError(
-                "An error occurred while attempting to obtain "
-                f"the token: {req_err}"
-            ) from req_err

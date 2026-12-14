@@ -242,33 +242,6 @@ class TestAPIVersionChecking:
                 assert client.api_version is None
                 assert len(w) == 0  # JSON errors are handled silently
 
-    def test_version_check_with_username_password(self, mock_api_base):
-        """Test version check when using username/password authentication."""
-        with requests_mock.Mocker() as m:
-            # Mock initial connection check
-            m.get(mock_api_base, status_code=200)
-            # Mock login endpoint
-            m.post(
-                f"{mock_api_base}/user/login",
-                json={"access_token": "test-token"},
-                status_code=200,
-            )
-            # Mock status endpoint
-            m.get(
-                f"{mock_api_base}/status/",
-                json={"version": "1.0.0"},
-                status_code=200,
-            )
-
-            with warnings.catch_warnings(record=True) as w:
-                warnings.simplefilter("always")
-                client = APIClientBase(
-                    base_url=mock_api_base, username="user", password="pass"
-                )
-
-                assert client.api_version == "1.0.0"
-                assert len(w) == 0
-
     def test_no_version_check_without_auth(self, mock_api_base):
         """Test that version check is not performed without authentication."""
         with requests_mock.Mocker() as m:

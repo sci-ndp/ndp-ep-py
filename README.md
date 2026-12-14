@@ -10,7 +10,7 @@ A Python client library for interacting with the NDP EP API. This library provid
 ## Features
 
 - **Complete API Coverage**: Support for all API endpoints including Kafka topics, S3 resources, URL resources, organizations, and services
-- **Authentication**: Token-based and username/password authentication
+- **Authentication**: Access-token authentication
 - **Search Functionality**: Advanced search capabilities across datasets and resources
 - **Error Handling**: Comprehensive error handling with meaningful error messages
 - **Type Hints**: Full type hint support for better IDE integration
@@ -86,8 +86,7 @@ For comprehensive examples and use cases, check out our:
 ## API Coverage
 
 ### Authentication
-- Token-based authentication
-- Username/password authentication
+- Access-token authentication (`APIClient(base_url=..., token=...)`)
 
 ### Organizations
 - `list_organizations()` - List all organizations

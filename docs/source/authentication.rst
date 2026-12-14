@@ -1,7 +1,7 @@
 Authentication Guide
 ====================
 
-The ndp-ep library supports multiple authentication methods to connect to the NDP EP API. This guide covers all available options and best practices.
+The ndp-ep library authenticates to the NDP EP API with your NDP access token. This guide covers how to pass it and best practices.
 
 Getting Your Credentials
 -------------------------
@@ -20,10 +20,10 @@ Before you can authenticate, you need to obtain credentials from the National Da
 Authentication Methods
 ----------------------
 
-Token-Based Authentication (Recommended)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Token-Based Authentication
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The preferred method for authentication is using an API token:
+Pass your access token:
 
 .. code-block:: python
 
@@ -34,34 +34,13 @@ The preferred method for authentication is using an API token:
        token="your-api-token-here"
    )
 
-**Advantages:**
-- More secure than username/password
-- Can be easily rotated
-- Doesn't require storing passwords
-- Better for automated scripts
+No Username and Password
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-Username/Password Authentication
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-You can also authenticate using your username and password:
-
-.. code-block:: python
-
-   from ndp_ep import APIClient
-
-   client = APIClient(
-       base_url="http://155.101.6.191:8003",
-       username="your-username",
-       password="your-password"
-   )
-
-**When to use:**
-- For interactive sessions
-- When tokens are not available
-- For testing purposes
-
-.. warning::
-   Username/password authentication requires the client to obtain a token from the server on initialization. This adds a network call during setup.
+The client takes no username and password. NDP users sign in through CILogon
+and have no password of their own, and the Endpoint no longer accepts one.
+Earlier versions of the library took ``username=`` and ``password=``; pass
+``token=`` instead.
 
 Environment Variables (Best Practice)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -198,12 +177,7 @@ Handle authentication errors gracefully:
            return client
            
        except ValueError as e:
-           if "Invalid username or password" in str(e):
-               print("❌ Authentication failed: Invalid credentials")
-           elif "No access token received" in str(e):
-               print("❌ Authentication failed: No token received")
-           else:
-               print(f"❌ Authentication error: {e}")
+           print(f"❌ Authentication error: {e}")
            return None
            
        except ConnectionError:
@@ -226,23 +200,11 @@ Troubleshooting
 Common Authentication Issues
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-**"Authentication failed: Invalid username or password"**
-
-- Check your username and password are correct
-- Verify your account is active on the NDP platform
-- Try logging in to the web interface first
-
 **"Failed to connect to the API"**
 
 - Check the API URL is correct and accessible
 - Verify network connectivity
 - Check firewall settings
-
-**"No access token received"**
-
-- The server response didn't include a token
-- Check if your account has API access enabled
-- Contact support if the issue persists
 
 **Token-related errors**
 
