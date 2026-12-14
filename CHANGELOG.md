@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-14
+
 ### Removed
 - **Username and password sign-in.** `APIClient` no longer takes `username` and `password`, and `get_token()` is gone: pass `token=` instead, your NDP access token from your user section on nationaldataplatform.org. NDP users sign in through CILogon and have no password of their own, and the Endpoint API removed `POST /user/login`, which `get_token()` posted the credentials to, so password sign-in no longer worked against any Endpoint. Code that still passes `username=` or `password=` now fails with a `TypeError`.
 - **Python 3.8 and 3.9.** ndp-ep now requires Python 3.10 or newer. Both versions are past end of life, and GitHub's current Ubuntu runners no longer provide them, so CI could no longer test them. CI now tests Python 3.10 to 3.14.
