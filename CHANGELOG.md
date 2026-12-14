@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Python 3.8 and 3.9.** ndp-ep now requires Python 3.10 or newer. Both versions are past end of life, and GitHub's current Ubuntu runners no longer provide them, so CI could no longer test them. CI now tests Python 3.10 to 3.14.
+
 ## [0.10.0] - 2026-10-28
 
 ### Added
