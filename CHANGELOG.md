@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-19
+
+### Added
+- **`delete_dataset(dataset, server="local")`** deletes a dataset and all of its resources, by name or ID (#45). It calls the same Endpoint route as `delete_resource_by_name()`, under a name that says what it does.
+
+### Deprecated
+- **`delete_resource_by_id()` and `delete_resource_by_name()`** now raise a `DeprecationWarning` (#45). Despite their names, both have always deleted a whole dataset with all of its resources, because the Endpoint routes they call (`DELETE /resource?resource_id=` and `DELETE /resource/{name}`) delete datasets. They keep working; use `delete_dataset()` instead. Their docstrings now say they delete a dataset, and their errors say "Error deleting dataset" instead of "Error deleting resource".
+
+### Fixed
+- **`delete_resource(resource_id)` never deleted the resource** (#45). It called `DELETE /resource/{resource_id}`, which the Endpoint API serves as "delete the dataset with this name". A resource ID is not a dataset name, so the call answered "not found" and left the resource in place; a resource ID that happened to match a dataset name would have deleted that dataset. The method now reads the resource to find its dataset and deletes it through `DELETE /dataset/{dataset_id}/resource/{resource_id}`, which removes only that resource. It now makes two requests instead of one.
+- The README and the tutorials that deleted datasets with `delete_resource_by_name()` now use `delete_dataset()`.
+
 ## [0.11.0] - 2026-12-14
 
 ### Removed

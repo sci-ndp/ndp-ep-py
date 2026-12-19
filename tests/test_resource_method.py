@@ -142,24 +142,51 @@ class TestDeleteResource:
     """Tests for delete_resource method."""
 
     def test_delete_resource_success(self, client):
-        """Test successful resource deletion."""
+        """The resource is deleted through its dataset's route (#45)."""
         with requests_mock.Mocker() as m:
-            mock_response = {
-                "message": "Resource 'res-123' deleted successfully"
-            }
-            m.delete(
+            m.get(
                 "http://test-api.com/resource/res-123?server=local",
-                json=mock_response,
+                json={"id": "res-123", "package_id": "dataset-456"},
+            )
+            deleted = m.delete(
+                "http://test-api.com/dataset/dataset-456/resource/res-123"
+                "?server=local",
+                json={"message": "Resource 'res-123' deleted successfully"},
             )
 
             result = client.delete_resource("res-123")
 
             assert "deleted successfully" in result["message"]
+            assert deleted.called_once
+
+    def test_delete_resource_never_calls_the_dataset_delete_route(
+        self, client
+    ):
+        """DELETE /resource/{x} deletes a whole dataset: never used (#45)."""
+        with requests_mock.Mocker() as m:
+            m.get(
+                "http://test-api.com/resource/res-123",
+                json={"id": "res-123", "package_id": "dataset-456"},
+            )
+            m.delete(
+                "http://test-api.com/dataset/dataset-456/resource/res-123",
+                json={"message": "ok"},
+            )
+
+            client.delete_resource("res-123", server="pre_ckan")
+
+            deletes = [r for r in m.request_history if r.method == "DELETE"]
+            assert [r.path for r in deletes] == [
+                "/dataset/dataset-456/resource/res-123"
+            ]
+            assert all(
+                r.qs == {"server": ["pre_ckan"]} for r in m.request_history
+            )
 
     def test_delete_resource_not_found(self, client):
-        """Test deletion of non-existent resource."""
+        """A missing resource fails before anything is deleted."""
         with requests_mock.Mocker() as m:
-            m.delete(
+            m.get(
                 "http://test-api.com/resource/nonexistent?server=local",
                 status_code=404,
                 json={"detail": "Resource not found"},
@@ -169,6 +196,36 @@ class TestDeleteResource:
                 client.delete_resource("nonexistent")
 
             assert "not found" in str(exc_info.value).lower()
+            assert not [r for r in m.request_history if r.method == "DELETE"]
+
+    def test_delete_resource_without_dataset_id(self, client):
+        """A resource read without package_id is not deleted blindly."""
+        with requests_mock.Mocker() as m:
+            m.get(
+                "http://test-api.com/resource/res-123?server=local",
+                json={"id": "res-123"},
+            )
+
+            with pytest.raises(ValueError, match="could not find the dataset"):
+                client.delete_resource("res-123")
+
+            assert not [r for r in m.request_history if r.method == "DELETE"]
+
+    def test_delete_resource_server_error(self, client):
+        """A failing delete reports the server's detail."""
+        with requests_mock.Mocker() as m:
+            m.get(
+                "http://test-api.com/resource/res-123?server=local",
+                json={"id": "res-123", "package_id": "dataset-456"},
+            )
+            m.delete(
+                "http://test-api.com/dataset/dataset-456/resource/res-123",
+                status_code=400,
+                json={"detail": "Database error"},
+            )
+
+            with pytest.raises(ValueError, match="Database error"):
+                client.delete_resource("res-123")
 
 
 class TestSearchResources:

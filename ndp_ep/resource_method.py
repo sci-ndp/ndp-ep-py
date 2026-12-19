@@ -128,19 +128,20 @@ class APIClientResource(APIClientBase):
         server: str = "local",
     ) -> Dict[str, Any]:
         """
-        Delete a resource by its ID using the simplified endpoint.
+        Delete a single resource by its ID.
 
         Removes the resource without needing to know the parent dataset ID.
         The parent dataset and other resources remain intact.
 
-        Note:
-            This method uses the new `/resource/{resource_id}` endpoint.
-            For the legacy endpoint that uses query parameters, use
-            `delete_resource_by_id()` instead.
+        The Endpoint API deletes a resource only through
+        ``DELETE /dataset/{dataset_id}/resource/{resource_id}``, so this
+        method first reads the resource (``GET /resource/{resource_id}``) to
+        find its dataset, then calls that route. ``DELETE /resource/{name}``
+        deletes a whole dataset and is never used here.
 
         Args:
             resource_id: The ID of the resource to delete.
-            server: Specify 'local' or 'pre_ckan'. Defaults to 'local'.
+            server: Catalog to use: 'local' (default) or 'pre_ckan'.
 
         Returns:
             Response indicating success.
@@ -152,7 +153,15 @@ class APIClientResource(APIClientBase):
             >>> client.delete_resource("resource-id-123")
             {'message': "Resource 'resource-id-123' deleted successfully"}
         """
-        url = f"{self.base_url}/resource/{resource_id}"
+        dataset_id = self.get_resource(resource_id, server=server).get(
+            "package_id"
+        )
+        if not dataset_id:
+            raise ValueError(
+                f"Error deleting resource: could not find the dataset of "
+                f"resource '{resource_id}'"
+            )
+        url = f"{self.base_url}/dataset/{dataset_id}/resource/{resource_id}"
         params = {"server": server}
         try:
             response = self.session.delete(url, params=params)
