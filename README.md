@@ -105,8 +105,10 @@ For comprehensive examples and use cases, check out our:
 - `update_kafka_topic()` - Update Kafka topics
 - `update_general_dataset()` - Update general datasets (PUT)
 - `patch_general_dataset()` - Partially update general datasets (PATCH)
-- `delete_resource_by_id()` - Delete resource by ID
-- `delete_resource_by_name()` - Delete resource by name
+- `delete_dataset()` - Delete a dataset and all of its resources
+- `delete_resource()` - Delete one resource by its ID; the dataset stays
+- `delete_dataset_resource()` - Delete one resource of a given dataset; the dataset stays
+- `delete_resource_by_id()`, `delete_resource_by_name()` - Deprecated: despite their names they delete a whole dataset; use `delete_dataset()`
 
 ### Services
 - `register_service()` - Register new services
