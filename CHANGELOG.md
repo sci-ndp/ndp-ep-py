@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-19
+
+### Fixed
+- The package's PyPI page now lists its authors, Raul Bardaji, Saleem Alharir and Yutian Qin, instead of the template placeholder "Your Name" (#1).
+
 ## [0.12.0] - 2026-12-19
 
 ### Added
